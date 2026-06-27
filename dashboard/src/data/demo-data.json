@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-06-27T10:00:00.000Z",
+  "kpis": {
+    "totalLeads": 87,
+    "trialsScheduled": 31,
+    "trialRate": 35.6,
+    "membersWon": 12,
+    "conversionRate": 13.8,
+    "noShowRate": 19.4,
+    "hotLeads": 34,
+    "lostLeads": 23
+  },
+  "funnelStages": [
+    { "stage": "New Lead", "count": 87 },
+    { "stage": "Trial Scheduled", "count": 31 },
+    { "stage": "Trial Attended", "count": 18 },
+    { "stage": "Member Won", "count": 12 }
+  ],
+  "scoreDistribution": [
+    { "score": "Hot", "count": 34, "color": "#F97316" },
+    { "score": "Warm", "count": 38, "color": "#FBBF24" },
+    { "score": "Cold", "count": 15, "color": "#3B82F6" }
+  ],
+  "noShowRecovery": {
+    "noShows": 6,
+    "lost": 23
+  },
+  "topSports": [
+    { "sport": "Basketball", "count": 24 },
+    { "sport": "Soccer", "count": 19 },
+    { "sport": "Tennis", "count": 14 },
+    { "sport": "Swimming", "count": 11 },
+    { "sport": "Gym", "count": 9 },
+    { "sport": "Boxing", "count": 6 }
+  ],
+  "followupEffectiveness": [
+    { "followUp": "Follow-up 1", "sent": 45, "converted": 12, "rate": 26.7 },
+    { "followUp": "Follow-up 2", "sent": 33, "converted": 7, "rate": 21.2 },
+    { "followUp": "Follow-up 3", "sent": 26, "converted": 4, "rate": 15.4 },
+    { "followUp": "Follow-up 4", "sent": 22, "converted": 2, "rate": 9.1 },
+    { "followUp": "Follow-up 5", "sent": 18, "converted": 1, "rate": 5.6 }
+  ],
+  "weeklyTrend": [
+    { "date": "May 28", "count": 2 },
+    { "date": "May 29", "count": 1 },
+    { "date": "May 30", "count": 3 },
+    { "date": "May 31", "count": 2 },
+    { "date": "Jun 1", "count": 4 },
+    { "date": "Jun 2", "count": 3 },
+    { "date": "Jun 3", "count": 2 },
+    { "date": "Jun 4", "count": 5 },
+    { "date": "Jun 5", "count": 4 },
+    { "date": "Jun 6", "count": 3 },
+    { "date": "Jun 7", "count": 2 },
+    { "date": "Jun 8", "count": 6 },
+    { "date": "Jun 9", "count": 4 },
+    { "date": "Jun 10", "count": 5 },
+    { "date": "Jun 11", "count": 3 },
+    { "date": "Jun 12", "count": 7 },
+    { "date": "Jun 13", "count": 5 },
+    { "date": "Jun 14", "count": 4 },
+    { "date": "Jun 15", "count": 6 },
+    { "date": "Jun 16", "count": 4 },
+    { "date": "Jun 17", "count": 3 },
+    { "date": "Jun 18", "count": 5 },
+    { "date": "Jun 19", "count": 7 },
+    { "date": "Jun 20", "count": 6 },
+    { "date": "Jun 21", "count": 4 },
+    { "date": "Jun 22", "count": 8 },
+    { "date": "Jun 23", "count": 5 },
+    { "date": "Jun 24", "count": 6 },
+    { "date": "Jun 25", "count": 7 },
+    { "date": "Jun 26", "count": 4 }
+  ],
+  "recentActivity": [
+    { "name": "Marcus R.", "stage": "Member Won", "score": "hot", "sport": "Basketball", "createdAt": "2026-06-27T09:14:00Z" },
+    { "name": "Priya K.", "stage": "Trial Attended", "score": "hot", "sport": "Tennis", "createdAt": "2026-06-27T08:51:00Z" },
+    { "name": "Jordan T.", "stage": "Trial Scheduled", "score": "warm", "sport": "Soccer", "createdAt": "2026-06-27T07:32:00Z" },
+    { "name": "Sophie L.", "stage": "New Lead", "score": "warm", "sport": "Gym", "createdAt": "2026-06-26T21:10:00Z" },
+    { "name": "Ahmed B.", "stage": "Trial Scheduled", "score": "hot", "sport": "Boxing", "createdAt": "2026-06-26T18:44:00Z" },
+    { "name": "Chloe M.", "stage": "New Lead", "score": "cold", "sport": "", "createdAt": "2026-06-26T16:22:00Z" },
+    { "name": "Luca F.", "stage": "Member Won", "score": "hot", "sport": "Swimming", "createdAt": "2026-06-26T14:07:00Z" },
+    { "name": "Nia A.", "stage": "No Show", "score": "warm", "sport": "Basketball", "createdAt": "2026-06-26T11:30:00Z" },
+    { "name": "Tom W.", "stage": "Trial Attended", "score": "warm", "sport": "Soccer", "createdAt": "2026-06-26T09:15:00Z" },
+    { "name": "Dana S.", "stage": "New Lead", "score": "hot", "sport": "Tennis", "createdAt": "2026-06-25T22:50:00Z" }
+  ]
+}

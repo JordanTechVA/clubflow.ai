@@ -1,0 +1,53 @@
+{
+  "_note": "Reference doc. Live workflow on n8n cloud (ID: pK52FPj0euh7Pf4V). Redesigned v2 — Gmail trigger, no manual CONFIRMED command.",
+  "name": "02 - Booking + Confirmation + Reminder",
+  "version": 2,
+  "liveWorkflowUrl": "https://jrdn.app.n8n.cloud/workflow/pK52FPj0euh7Pf4V",
+  "nodeCount": 12,
+
+  "triggerA": {
+    "description": "Gmail trigger — detects new Google Calendar booking confirmation emails",
+    "prerequisite": "Gmail OAuth2 credentials must be set up in n8n (Settings → Credentials → New → Gmail OAuth2)",
+    "filter": "Watches INBOX for emails containing 'Booking Code: [chat_id]' in body",
+    "emailFormat": "Google Calendar confirmation email must contain custom 'Booking Code' field (= prospect's telegram_chat_id)"
+  },
+
+  "triggerB": {
+    "description": "Webhook /start-reminder — called by Workflow 1 when prospect replies YES",
+    "webhookUrl": "https://jrdn.app.n8n.cloud/webhook/start-reminder",
+    "expectedBody": {
+      "telegram_chat_id": "123456789",
+      "trial_date": "2026-07-10T09:00:00.000Z",
+      "name": "Jordan"
+    }
+  },
+
+  "gmailChainFlow": [
+    "Gmail New Booking Email     ← new email in INBOX (polls every minute)",
+    "Parse Booking Email         ← extract Booking Code (= chat_id), date/time, attendee name",
+    "Search Contact by Code      ← POST /crm/v3/objects/contacts/search by telegram_chat_id",
+    "Resolve Booking Contact     ← extract contactId, compute trial_date_friendly",
+    "HubSpot Set Trial and Pending ← PATCH: set trial_date + pending_confirmation = 'yes'",
+    "Build Booking Question      ← Telegram text with date + 'Reply YES to confirm or NO to reschedule'",
+    "Telegram Send Question      ← POST sendMessage"
+  ],
+
+  "reminderChainFlow": [
+    "Start Reminder Webhook      ← POST /webhook/start-reminder (from WF1 when user says YES)",
+    "Parse Reminder Data         ← extract chat_id, trial_date, compute reminder_datetime (trial - 24h)",
+    "Wait Until Reminder Time    ← wait.specificTime until reminder_datetime",
+    "Build Reminder Message      ← Telegram text reminding about tomorrow's session",
+    "Telegram Send Reminder      ← POST sendMessage"
+  ],
+
+  "integrationWithWF1": {
+    "inbound": "WF1 intercepts YES/NO Telegram replies via 'IF Pending Confirmation' node. YES → POSTs to /webhook/start-reminder. NO → sends reschedule link.",
+    "bookingCodeBridge": "When prospect types BOOK, WF1 shows their chat_id as 'Booking Code' and asks them to enter it in the Google Calendar form. This is how the email links back to the Telegram user."
+  },
+
+  "manualSetupRequired": [
+    "1. n8n Gmail OAuth2 credentials: Settings → Credentials → New → Gmail OAuth2 → authorize with jmautomates001@gmail.com",
+    "2. Google Calendar form: Add required field 'Booking Code' (short answer) to the appointment form at https://calendar.app.google/wsKCZ6CrUTiPkoHX9",
+    "3. After Gmail credential created, assign it to 'Gmail New Booking Email' node in n8n UI"
+  ]
+}

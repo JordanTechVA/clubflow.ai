@@ -1,0 +1,12 @@
+{
+  "name": "clubflow-ai",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "setup-hubspot": "node scripts/setup-hubspot.js",
+    "deploy": "node scripts/deploy.js"
+  },
+  "devDependencies": {
+    "dotenv": "^17.4.2"
+  }
+}

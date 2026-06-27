@@ -1,0 +1,55 @@
+{
+  "_note": "This is a reference doc. The live workflow is on n8n cloud (ID: lA7C9FvVv0IxoHwB). See CLAUDE.md for SDK source.",
+  "name": "01 - Lead Intake + AI Qualification",
+  "version": 2,
+  "nodeCount": 26,
+  "liveWorkflowUrl": "https://jrdn.app.n8n.cloud/workflow/lA7C9FvVv0IxoHwB",
+
+  "flowSummary": {
+    "trigger": "Telegram Webhook POST → /telegram-intake",
+    "hotWarmPath": [
+      "Parse Message",
+      "Build OpenAI Payload",
+      "OpenAI API Call",
+      "Parse OpenAI Response",
+      "IF Score Check (score != cold → TRUE)",
+      "Build HubSpot Contact Hot",
+      "Build HS Search Payload Hot",
+      "HubSpot Search Contact Hot  ← POST /crm/v3/objects/contacts/search by telegram_chat_id",
+      "Resolve Contact Hot          ← returns _existingId or ''",
+      "IF Exists Hot",
+      "  TRUE  → HubSpot Update Contact Hot  (PATCH existing)",
+      "  FALSE → HubSpot Create Contact Hot  (POST new)",
+      "Build HubSpot Properties     ← uses $input.first().json.id (works for both Update/Create)",
+      "HubSpot Set Properties",
+      "Build Telegram Welcome",
+      "Telegram Send Welcome"
+    ],
+    "coldPath": [
+      "Parse Message",
+      "Build OpenAI Payload",
+      "OpenAI API Call",
+      "Parse OpenAI Response",
+      "IF Score Check (score = cold → FALSE)",
+      "Build HubSpot Contact Cold",
+      "Build HS Search Payload Cold",
+      "HubSpot Search Contact Cold  ← POST /crm/v3/objects/contacts/search by telegram_chat_id",
+      "Resolve Contact Cold          ← returns _existingId or ''",
+      "IF Exists Cold",
+      "  TRUE  → HubSpot Update Contact Cold  (PATCH existing)",
+      "  FALSE → HubSpot Create Contact Cold  (POST new)",
+      "Build Telegram Cold Reply",
+      "Telegram Send Soft Reply"
+    ]
+  },
+
+  "deduplicationLogic": {
+    "searchEndpoint": "POST https://api.hubapi.com/crm/v3/objects/contacts/search",
+    "filterProperty": "telegram_chat_id",
+    "resolveLogic": "If results.length > 0 → _existingId = results[0].id (PATCH). Else _existingId = '' (POST new).",
+    "ifCondition": "_existingId notEquals '' → TRUE (update), FALSE (create)"
+  },
+
+  "openAIPromptVersion": 2,
+  "openAIPromptNotes": "Improved in v2: decisive CTA (reply BOOK), sport dedup rule, max_tokens 200, temperature 0.7"
+}

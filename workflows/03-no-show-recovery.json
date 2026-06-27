@@ -1,0 +1,42 @@
+{
+  "_note": "Reference doc. Live workflow on n8n cloud (ID: 6Fkknej2kkEYy2zT).",
+  "name": "03 - No-Show Recovery",
+  "version": 1,
+  "liveWorkflowUrl": "https://jrdn.app.n8n.cloud/workflow/6Fkknej2kkEYy2zT",
+  "nodeCount": 18,
+
+  "trigger": {
+    "type": "Schedule",
+    "cron": "0 10 * * *",
+    "description": "Runs daily at 10:00 AM"
+  },
+
+  "chainA_newNoShows": [
+    "Schedule Trigger                ← daily 10 AM",
+    "Fetch Yesterday No Shows        ← POST /crm/v3/objects/contacts/search: stage=Trial Scheduled AND trial_date=yesterday",
+    "Split In Batches                ← process one contact at a time",
+    "Build No Show Update            ← PATCH payload: clubflow_stage=No Show",
+    "HubSpot Mark No Show           ← PATCH /crm/v3/objects/contacts/:id",
+    "Build Recovery Message          ← Telegram text: 'We missed you! Ready to reschedule?'",
+    "Telegram Send Recovery          ← POST sendMessage",
+    "Build Log Payload               ← PATCH payload: follow_up_count+1, last_contacted_at=now",
+    "HubSpot Log Activity            ← PATCH /crm/v3/objects/contacts/:id"
+  ],
+
+  "chainB_followUpNoShows": [
+    "Schedule Trigger                ← same trigger, second output",
+    "Fetch Stale No Shows            ← POST /crm/v3/objects/contacts/search: stage=No Show AND last_contacted_at <= 3 days ago",
+    "Split In Batches                ← process one contact at a time",
+    "IF Follow Up Count Check        ← follow_up_count < 2?",
+    "  TRUE → Build Second Recovery  ← Telegram text: second recovery attempt",
+    "  TRUE → Telegram Send Second   ← POST sendMessage",
+    "  TRUE → HubSpot Increment      ← PATCH follow_up_count+1, last_contacted_at=now",
+    "  FALSE → Build Lost Update     ← PATCH payload: clubflow_stage=Lost",
+    "  FALSE → HubSpot Mark Lost     ← PATCH /crm/v3/objects/contacts/:id"
+  ],
+
+  "hubspotProperties": {
+    "read":  ["telegram_chat_id", "clubflow_stage", "trial_date", "follow_up_count", "last_contacted_at", "firstname"],
+    "write": ["clubflow_stage", "follow_up_count", "last_contacted_at"]
+  }
+}

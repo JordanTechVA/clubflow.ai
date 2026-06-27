@@ -1,0 +1,43 @@
+{
+  "_note": "Reference doc. Live workflow on n8n cloud (ID: nEwCgMWyDZyypy3o).",
+  "name": "05 - Dashboard Data Sync",
+  "version": 1,
+  "liveWorkflowUrl": "https://jrdn.app.n8n.cloud/workflow/nEwCgMWyDZyypy3o",
+  "nodeCount": 7,
+
+  "trigger": {
+    "type": "Schedule",
+    "cron": "0 * * * *",
+    "description": "Runs every hour"
+  },
+
+  "flow": [
+    "Schedule Trigger                ← every hour",
+    "Fetch HubSpot Contacts          ← POST /crm/v3/objects/contacts/search (all ClubFlow contacts, paginated)",
+    "Aggregate Dashboard Data        ← Code node: compute KPIs, funnel, scores, sports, trend, activity",
+    "POST to Dashboard Endpoint      ← HTTP POST structured JSON to DASHBOARD_URL"
+  ],
+
+  "aggregatedPayload": {
+    "kpis": {
+      "totalLeads": "count of all contacts",
+      "hotLeads": "count where ai_score=hot",
+      "trialRate": "Trial Scheduled / totalLeads as %",
+      "conversionRate": "Member Won / totalLeads as %",
+      "membersWon": "count where clubflow_stage=Member Won",
+      "lostLeads": "count where clubflow_stage=Lost",
+      "avgResponseTime": "fixed 4 min (Telegram instant-reply average)"
+    },
+    "funnelStages": ["New Lead", "Trial Scheduled", "Trial Attended", "Member Won"],
+    "scoreDistribution": ["hot", "warm", "cold"],
+    "topSports": "top 6 sport_interest values by frequency",
+    "weeklyTrend": "lead count per day for last 30 days (grouped by createdAt date)",
+    "followupEffectiveness": "conversion rate per follow_up_count bucket (1-5)",
+    "recentActivity": "last 10 contacts by createdAt, with name/stage/score/sport"
+  },
+
+  "manualSetupRequired": [
+    "1. Patch HUBSPOT_PAT_PLACEHOLDER in 'Fetch HubSpot Contacts' node Authorization header",
+    "2. Patch DASHBOARD_URL_PLACEHOLDER in 'POST to Dashboard Endpoint' node URL field once dashboard is deployed"
+  ]
+}

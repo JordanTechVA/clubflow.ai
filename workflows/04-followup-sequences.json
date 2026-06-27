@@ -1,0 +1,43 @@
+{
+  "_note": "Reference doc. Live workflow on n8n cloud (ID: 6uOWA8VwuRKBEiBZ).",
+  "name": "04 - Follow-up Sequences",
+  "version": 1,
+  "liveWorkflowUrl": "https://jrdn.app.n8n.cloud/workflow/6uOWA8VwuRKBEiBZ",
+  "nodeCount": 14,
+
+  "trigger": {
+    "type": "Schedule",
+    "cron": "0 9 * * *",
+    "description": "Runs daily at 9:00 AM"
+  },
+
+  "flow": [
+    "Schedule Trigger                ← daily 9 AM",
+    "Fetch Stale Leads               ← POST /crm/v3/objects/contacts/search: stage=New Lead AND last_contacted_at <= 2 days ago",
+    "Split In Batches                ← process one contact at a time",
+    "Extract Contact Data            ← normalise: contactId, chat_id, firstname, sport_interest, lead_intent, follow_up_count",
+    "Build GPT Payload               ← system prompt with contact context, follow_up_count as touchpoint number",
+    "OpenAI Follow-up Call           ← POST /v1/chat/completions (gpt-4o, temp=0.9)",
+    "Parse GPT Reply                 ← extract message text from choices[0].message.content",
+    "Build Telegram Payload          ← { chat_id, text }",
+    "Telegram Send Follow-up         ← POST sendMessage",
+    "Build HubSpot Log Payload       ← PATCH: last_contacted_at=now, follow_up_count+1",
+    "HubSpot Update Contact          ← PATCH /crm/v3/objects/contacts/:id",
+    "IF Max Follow-ups               ← follow_up_count >= 5?",
+    "  TRUE  → Build Lost Payload    ← PATCH: clubflow_stage=Lost",
+    "  TRUE  → HubSpot Mark Lost     ← PATCH /crm/v3/objects/contacts/:id"
+  ],
+
+  "openaiPrompt": {
+    "model": "gpt-4o",
+    "temperature": 0.9,
+    "systemRole": "Friendly sports club assistant generating short casual follow-up messages",
+    "context": ["first_name", "lead_intent", "sport_interest", "follow_up_count"],
+    "output": "Plain text message only — no JSON, no labels, under 3 sentences"
+  },
+
+  "hubspotProperties": {
+    "read":  ["telegram_chat_id", "clubflow_stage", "follow_up_count", "last_contacted_at", "firstname", "lead_intent", "sport_interest"],
+    "write": ["follow_up_count", "last_contacted_at", "clubflow_stage"]
+  }
+}
